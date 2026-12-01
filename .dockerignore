@@ -1,0 +1,5 @@
+data/mysql/
+*.sock
+_pycache_/
+*.pyc
+.git/
