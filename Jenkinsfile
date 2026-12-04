@@ -17,6 +17,7 @@ pipeline{
                 echo "This is cloning"
                 git url: "https://github.com/Shagunteotia/django-notes-app.git", branch :"main"
                 echo "code cloned successfully"
+                echo "hhhhhhhhhhhhhhhhhh"
             }
         }
         stage("Build"){
