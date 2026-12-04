@@ -1,29 +1,44 @@
-@Library('Shared')_
+@Library("Shared") _
 pipeline{
-    agent { label 'dev-server'}
     
+    agent{
+        label "windows-agent"
+    }
     stages{
-        stage("Code clone"){
+        stage("Hello"){
             steps{
-                sh "whoami"
-            clone("https://github.com/LondheShubham153/django-notes-app.git","main")
+                script{
+                    hello()
+                }
             }
         }
-        stage("Code Build"){
+        stage("Code"){
             steps{
-            dockerbuild("notes-app","latest")
+                echo "This is cloning"
+                git url: "https://github.com/Shagunteotia/django-notes-app.git", branch :"main"
+                echo "code cloned successfully"
             }
         }
-        stage("Push to DockerHub"){
+        stage("Build"){
             steps{
-                dockerpush("dockerHubCreds","notes-app","latest")
+                echo "This building code"
+                bat "docker build -t djangonotesapp:latest ."
             }
         }
+        stage("Push"){
+            steps{
+                echo "Pushing to docker hub code"
+                withCredentials([usernamePassword(credentialsId:"dockerhubcred",passwordVariable:"dockerhubPass",usernameVariable:"dockerhubUser")]){
+                bat "docker login -u ${env.dockerhubUser} -p ${env.dockerhubPass}"
+                bat "docker image tag djangonotesapp:latest ${env.dockerhubUser}/djangonotesapp:latest"
+                bat "docker push ${env.dockerhubUser}/djangonotesapp:latest"
+            }
+        }}
         stage("Deploy"){
             steps{
-                deploy()
+                echo "This is deploying code"
+                bat "docker compose up -d"
             }
         }
-        
     }
 }
